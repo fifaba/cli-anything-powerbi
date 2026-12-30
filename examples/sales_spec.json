@@ -1,0 +1,58 @@
+{
+  "project": "SalesReport",
+  "reportName": "銷售報表",
+  "culture": "zh-TW",
+  "dateTable": { "start": "2026-01-01", "end": "2026-12-31" },
+  "tables": [
+    {
+      "name": "銷售明細",
+      "source": { "path": "sales.csv" },
+      "columns": [
+        { "name": "訂單編號", "dataType": "string" },
+        { "name": "日期", "dataType": "date" },
+        { "name": "客戶", "dataType": "string" },
+        { "name": "區域", "dataType": "string" },
+        { "name": "門市", "dataType": "string" },
+        { "name": "產品", "dataType": "string" },
+        { "name": "數量", "dataType": "int" },
+        { "name": "單價", "dataType": "double" },
+        { "name": "金額", "dataType": "double" },
+        { "name": "業務員", "dataType": "string" }
+      ]
+    },
+    { "name": "日期表", "isDateTable": true }
+  ],
+  "relationships": [{ "from": "銷售明細.日期", "to": "日期表.日期" }],
+  "measures": [
+    { "table": "銷售明細", "name": "銷售額", "dax": "SUM('銷售明細'[金額])", "formatString": "#,0" },
+    { "table": "銷售明細", "name": "訂單數", "dax": "DISTINCTCOUNT('銷售明細'[訂單編號])", "formatString": "#,0" },
+    { "table": "銷售明細", "name": "客單價", "dax": "DIVIDE([銷售額],[訂單數])", "formatString": "#,0" },
+    { "table": "銷售明細", "name": "去年同期", "dax": "CALCULATE([銷售額], SAMEPERIODLASTYEAR('日期表'[日期]))", "formatString": "#,0" },
+    { "table": "銷售明細", "name": "同比", "dax": "DIVIDE([銷售額]-[去年同期],[去年同期])", "formatString": "0.0%" }
+  ],
+  "pages": [
+    {
+      "name": "銷售總覽",
+      "visuals": [
+        { "type": "card", "measure": "銷售明細.銷售額", "title": "銷售額" },
+        { "type": "card", "measure": "銷售明細.訂單數", "title": "訂單數" },
+        { "type": "card", "measure": "銷售明細.客單價", "title": "客單價" },
+        { "type": "card", "measure": "銷售明細.同比", "title": "同比" },
+        {
+          "type": "line",
+          "category": "日期表.年月名稱",
+          "values": ["銷售明細.銷售額"],
+          "title": "月度銷售額",
+          "pos": { "x": 16, "y": 146, "w": 700, "h": 270 }
+        },
+        {
+          "type": "bar",
+          "category": "銷售明細.產品",
+          "values": ["銷售明細.銷售額"],
+          "title": "各產品銷售額",
+          "pos": { "x": 736, "y": 146, "w": 400, "h": 270 }
+        }
+      ]
+    }
+  ]
+}

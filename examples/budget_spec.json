@@ -1,0 +1,57 @@
+{
+  "project": "BudgetReport",
+  "reportName": "預算執行報表",
+  "culture": "zh-TW",
+  "dateTable": { "start": "2026-01-01", "end": "2026-12-31" },
+  "tables": [
+    {
+      "name": "預算",
+      "source": { "path": "預算.csv" },
+      "columns": [
+        { "name": "部門", "dataType": "string" },
+        { "name": "科目", "dataType": "string" },
+        { "name": "月份", "dataType": "string" },
+        { "name": "預算金額", "dataType": "double" }
+      ]
+    },
+    {
+      "name": "實際支出",
+      "source": { "path": "實際支出.csv" },
+      "columns": [
+        { "name": "日期", "dataType": "date" },
+        { "name": "部門", "dataType": "string" },
+        { "name": "科目", "dataType": "string" },
+        { "name": "供應商", "dataType": "string" },
+        { "name": "金額", "dataType": "double" },
+        { "name": "審批狀態", "dataType": "string" },
+        { "name": "發票號", "dataType": "string" }
+      ]
+    },
+    { "name": "日期表", "isDateTable": true }
+  ],
+  "relationships": [{ "from": "實際支出.日期", "to": "日期表.日期" }],
+  "measures": [
+    { "table": "預算", "name": "預算合計", "dax": "SUM('預算'[預算金額])", "formatString": "#,0" },
+    { "table": "實際支出", "name": "實際合計", "dax": "SUM('實際支出'[金額])", "formatString": "#,0" },
+    { "table": "實際支出", "name": "待審筆數", "dax": "CALCULATE(COUNTROWS('實際支出'), '實際支出'[審批狀態] = \"待審\")", "formatString": "#,0" }
+  ],
+  "pages": [
+    {
+      "name": "預算執行",
+      "visuals": [
+        { "type": "card", "measure": "預算.預算合計", "title": "預算合計" },
+        { "type": "card", "measure": "實際支出.實際合計", "title": "實際支出" },
+        { "type": "card", "measure": "實際支出.待審筆數", "title": "待審筆數" },
+        { "type": "bar", "category": "預算.部門", "values": ["預算.預算合計"], "title": "各部門預算" },
+        { "type": "line", "category": "日期表.年月名稱", "values": ["實際支出.實際合計"], "title": "月度實際支出" },
+        {
+          "type": "matrix",
+          "rows": ["預算.科目"],
+          "columns": ["預算.部門"],
+          "values": ["預算.預算合計"],
+          "title": "科目 × 部門預算"
+        }
+      ]
+    }
+  ]
+}
