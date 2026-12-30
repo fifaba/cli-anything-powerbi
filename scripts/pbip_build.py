@@ -599,9 +599,9 @@ def build_report(spec: dict, root: Path) -> None:
             visual = {"visualType": vtype, "query": {"queryState": query_state}}
             objects = dict(v.get("objects") or {})
             if v.get("title"):
-                objects.setdefault("title", [{"properties": {"text": {
-                    "expr": {"Literal": {"Value": "'" + v["title"] + "'"}}}}
-            ])
+                text_expr = {"Literal": {"Value": "'" + v["title"] + "'"}}
+                title_prop = {"properties": {"text": {"expr": text_expr}}}
+                objects.setdefault("title", [title_prop])
             if objects:
                 visual["objects"] = objects
             pos = v.get("pos") or {}
