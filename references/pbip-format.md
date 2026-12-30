@@ -1,36 +1,43 @@
 # PBIP / PBIR / TMDL 檔案骨架（已實測可被 Power BI Desktop 載入）
+# PBIP / PBIR / TMDL file skeletons (verified to load in Power BI Desktop)
 
-## 目錄結構
+## 目錄結構 / Directory layout
 
 ```
 MyReport.pbip
 MyReport.SemanticModel/
   .platform                        # 選用：git 整合用，含 logicalId
+                                   # optional: for git integration, carries logicalId
   definition.pbism                 # $schema + version + settings
   definition/
     database.tmdl                  # database '名字' + compatibilityLevel 1550
+                                   # database 'name' + compatibilityLevel 1550
     model.tmdl                     # model Model + culture + dataAccessOptions
-    relationships.tmdl             # 每個關係一段
+    relationships.tmdl             # 每個關係一段 / one block per relationship
     tables/
       <表名>.tmdl                  # 欄位、量值、分割區（M 查詢）
+                                   # columns, measures, partitions (M query)
 MyReport.Report/
   .platform
   definition.pbir                  # datasetReference.byPath.path → ../MyReport.SemanticModel
   definition/
     version.json                   # ← 缺這個會報 "Cannot find file 'version.json'"
+                                   #   omit this and Desktop says "Cannot find file 'version.json'"
     report.json                    # themeCollection + settings
     pages/
       pages.json                   # pageOrder + activePageName
       page1/
         page.json                  # displayName / displayOption / width / height
         visuals/
-          v01/visual.json          # 一個視覺一個資料夾
+          v01/visual.json          # 一個視覺一個資料夾 / one folder per visual
 data/                              # 由生成器落地：清洗後 CSV + 日期表 CSV
+                                   # produced by the generator: cleaned CSVs + date table CSV
 ```
 
 ## Schema URL（Desktop 會用正則校驗，抄錯就 blocking error）
+## Schema URLs (Desktop validates them with a regex; a typo is a blocking error)
 
-| 檔案 | `$schema` |
+| 檔案 / File | `$schema` |
 |---|---|
 | `.pbip` | `https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json` |
 | `definition.pbir` | `.../fabric/item/report/definitionProperties/1.0.0/schema.json` |
@@ -43,14 +50,16 @@ data/                              # 由生成器落地：清洗後 CSV + 日期
 
 （`...` = `https://developer.microsoft.com/json-schemas`）
 
-Desktop 的校驗訊息會直接給期望正則，例如：
+**中文**：Desktop 的校驗訊息會直接給期望正則，例如：
+
+**English**: Desktop prints the expected regex in its validation message, for example:
 
 ```
 Expected '$schema' property in '...SalesReport.pbip' to follow patterns:
 ^https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.[0-9]+.[0-9]+/schema.json$
 ```
 
-## 最小可用內容
+## 最小可用內容 / Minimal working content
 
 `MyReport.pbip`
 
@@ -105,12 +114,15 @@ Expected '$schema' property in '...SalesReport.pbip' to follow patterns:
 }
 ```
 
-## visual.json（卡片與圖表）
+## visual.json（卡片與圖表 / cards and charts）
 
-必要欄位：`$schema`、`name`、`position{x,y,height,width}`，且 `visual` / `visualGroup` 二選一；
-物件是 `additionalProperties: false` —— 多寫一個自創欄位就會報錯。
+**中文**：必要欄位：`$schema`、`name`、`position{x,y,height,width}`，且 `visual` / `visualGroup` 二選一；物件是 `additionalProperties: false`——多寫一個自創欄位就會報錯。
 
-卡片（`queryState` 的鍵是**小寫** `values`）：
+**English**: Required fields: `$schema`, `name`, `position{x,y,height,width}`, plus exactly one of `visual` / `visualGroup`. The object is `additionalProperties: false`, so any invented field is rejected.
+
+**中文**：卡片（`queryState` 的鍵是**小寫** `values`）：
+
+**English**: Card (the `queryState` key is lowercase `values`):
 
 ```json
 {
@@ -129,7 +141,9 @@ Expected '$schema' property in '...SalesReport.pbip' to follow patterns:
 }
 ```
 
-圖表（折線/柱狀：`Category` + `Y`，注意大寫）：
+**中文**：圖表（折線/柱狀：`Category` + `Y`，注意大寫）：
+
+**English**: Charts (line/bar: `Category` + `Y`, note the capitals):
 
 ```json
 "queryState": {
@@ -140,7 +154,7 @@ Expected '$schema' property in '...SalesReport.pbip' to follow patterns:
 }
 ```
 
-## table tmdl 骨架
+## table tmdl 骨架 / table tmdl skeleton
 
 ```tmdl
 table '銷售明細'
@@ -195,13 +209,13 @@ model Model
 		returnErrorValuesAsNull
 ```
 
-## 實測踩坑記錄
+## 實測踩坑記錄 / Measured pitfalls
 
-| 症狀 | 原因 | 解法 |
+| 症狀 / Symptom | 原因 / Cause | 解法 / Fix |
 |---|---|---|
-| `Cannot find file 'version.json'` | 報表缺 `definition/version.json` | 補上（見上表） |
-| `Expected '$schema' ... to follow patterns` | schema 版本字串不符正則 | 照錯誤訊息給的正則改 |
-| 視覺全空白但模型有數 | `queryState` 鍵大小寫錯（`Values` vs `values`） | 卡片用 `values`，圖表用 `Category`/`Y` |
-| 開檔後所有視覺顯示「資料不完整」 | import 模式未刷新 | 按「刷新」，或資料頁按「立即刷新」 |
-| M 查詢語法錯誤 `type type text` | 型別要寫 `type text`，`Int64.Type` 例外不加 type | 見上骨架 |
-| 開第二個 `.pbip` 沒有新視窗 | Desktop 單實例 | 同一視窗切換，或先關掉再開 |
+| `Cannot find file 'version.json'` | 報表缺 `definition/version.json`<br>report lacks `definition/version.json` | 補上（見上表）<br>add it (table above) |
+| `Expected '$schema' ... to follow patterns` | schema 版本字串不符正則<br>schema version string fails the regex | 照錯誤訊息給的正則改<br>match the regex from the error message |
+| 視覺全空白但模型有數<br>visuals blank although the model has data | `queryState` 鍵大小寫錯（`Values` vs `values`）<br>wrong `queryState` key casing | 卡片用 `values`，圖表用 `Category`/`Y`<br>cards use `values`, charts use `Category`/`Y` |
+| 開檔後所有視覺顯示「資料不完整」<br>all visuals show incomplete data after opening | import 模式未刷新<br>import mode not refreshed | 按「刷新」或資料頁按「立即刷新」<br>press Refresh (Home or Data view) |
+| M 查詢語法錯誤 `type type text`<br>M query error `type type text` | 型別要寫 `type text`，`Int64.Type` 例外<br>types are `type text`; `Int64.Type` is the exception | 見上骨架<br>see the skeleton above |
+| 開第二個 `.pbip` 沒有新視窗<br>no new window for the second `.pbip` | Desktop 單實例<br>Desktop is single-instance | 同一視窗切換，或先關掉再開<br>switch windows, or close the first one |
