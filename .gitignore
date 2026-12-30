@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pbip
+*.Report/
+*.SemanticModel/
+data/
+.pbi/
